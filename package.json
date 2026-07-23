@@ -13,7 +13,8 @@
     "start": "node server-dist/index.js",
     "preview": "vite preview",
     "db:migrate": "tsx server/scripts/migrate.ts",
-    "db:seed": "tsx server/scripts/seed.ts"
+    "db:seed": "tsx server/scripts/seed.ts",
+    "db:seed:test-voter": "tsx server/scripts/seed-test-voter.ts"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.4.1",

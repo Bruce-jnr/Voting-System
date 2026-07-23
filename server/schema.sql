@@ -160,3 +160,20 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   INDEX ix_audit_created (created_at),
   CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+CREATE OR REPLACE VIEW voters AS
+SELECT
+  id,
+  index_number,
+  full_name,
+  phone_number,
+  email,
+  account_status,
+  password_setup_completed,
+  failed_login_attempts,
+  locked_until,
+  last_login_at,
+  created_at,
+  updated_at
+FROM users
+WHERE role = 'VOTER';

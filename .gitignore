@@ -1,0 +1,7 @@
+node_modules/
+dist/
+server-dist/
+uploads/*
+!uploads/.gitkeep
+.env
+npm-debug.log*

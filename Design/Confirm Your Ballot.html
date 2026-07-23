@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Review &amp; Confirm Your Ballot | Academic Integrity System</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .ballot-glow {
+            box-shadow: 0 0 40px -10px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+<!-- Tailwind Config Execution -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-container": "#001a42",
+                    "surface-container-lowest": "#ffffff",
+                    "error": "#DC2626",
+                    "on-secondary-fixed": "#002113",
+                    "surface-tint": "#565e74",
+                    "primary-container": "#131b2e",
+                    "secondary-fixed": "#6ffbbe",
+                    "surface-dim": "#d8dadc",
+                    "secondary": "#006c49",
+                    "surface": "#f7f9fb",
+                    "inverse-surface": "#2d3133",
+                    "on-secondary": "#ffffff",
+                    "on-primary-container": "#7c839b",
+                    "tertiary": "#000000",
+                    "info": "#2563EB",
+                    "surface-variant": "#e0e3e5",
+                    "surface-container-high": "#e6e8ea",
+                    "secondary-container": "#6cf8bb",
+                    "primary-fixed-dim": "#bec6e0",
+                    "tertiary-fixed": "#d8e2ff",
+                    "on-error-container": "#93000a",
+                    "surface-border": "#E2E8F0",
+                    "outline-variant": "#c6c6cd",
+                    "outline": "#76777d",
+                    "success": "#059669",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed": "#001a42",
+                    "primary": "#000000",
+                    "surface-container-highest": "#e0e3e5",
+                    "on-tertiary-container": "#3980f4",
+                    "on-surface": "#191c1e",
+                    "on-primary-fixed": "#131b2e",
+                    "warning": "#D97706",
+                    "background": "#f7f9fb",
+                    "surface-bright": "#f7f9fb",
+                    "primary-fixed": "#dae2fd",
+                    "inverse-on-surface": "#eff1f3",
+                    "surface-container-low": "#f2f4f6",
+                    "on-tertiary-fixed-variant": "#004395",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "inverse-primary": "#bec6e0",
+                    "error-container": "#ffdad6",
+                    "on-surface-variant": "#45464d",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed-variant": "#005236",
+                    "secondary-fixed-dim": "#4edea3",
+                    "on-background": "#191c1e",
+                    "tertiary-fixed-dim": "#adc6ff",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-container": "#00714d",
+                    "surface-container": "#eceef0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "margin-mobile": "16px",
+                    "gutter": "16px",
+                    "max-width-ballot": "640px",
+                    "max-width-admin": "1280px",
+                    "margin-desktop": "32px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Hanken Grotesk"],
+                    "body-lg": ["Hanken Grotesk"],
+                    "headline-md": ["Hanken Grotesk"],
+                    "label-sm": ["Hanken Grotesk"],
+                    "display": ["Hanken Grotesk"],
+                    "body-md": ["Hanken Grotesk"],
+                    "label-md": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "display": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background font-body-md text-on-surface">
+<!-- TopAppBar (Execution from JSON) -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-highest dark:bg-tertiary-container border-b border-outline-variant dark:border-outline flex justify-between items-center h-16 px-margin-mobile md:px-margin-desktop">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-on-tertiary-container">Academic Integrity System</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary cursor-pointer active:opacity-80">account_circle</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-24 pb-32 px-margin-mobile md:px-margin-desktop flex justify-center w-full min-h-screen">
+<div class="w-full max-w-max-width-ballot">
+<!-- Progress Stepper -->
+<div class="mb-12 flex justify-between items-center relative">
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-outline-variant -z-10"></div>
+<div class="flex flex-col items-center gap-2 bg-background pr-4">
+<div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-on-secondary text-label-md">1</div>
+<span class="text-label-sm text-on-surface-variant">Selection</span>
+</div>
+<div class="flex flex-col items-center gap-2 bg-background px-4">
+<div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-on-secondary text-label-md">2</div>
+<span class="text-label-sm text-on-surface-variant">Validation</span>
+</div>
+<div class="flex flex-col items-center gap-2 bg-background pl-4">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary text-label-md ring-4 ring-primary-fixed">3</div>
+<span class="text-label-sm font-bold text-primary">Review</span>
+</div>
+</div>
+<!-- Header Section -->
+<div class="mb-8 text-center md:text-left">
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">Review Your Ballot</h1>
+<p class="text-body-md text-on-surface-variant">Please review your selections carefully before final submission. This action is permanent.</p>
+</div>
+<!-- Selection Summary Bento Grid -->
+<div class="space-y-4 mb-10">
+<!-- Selection Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant p-6 rounded-xl ballot-glow flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a female academic leader with a confident expression, wearing professional attire against a clean, neutral studio background. The lighting is soft and flattering, reflecting a high-trust institutional environment with subtle blue and grey tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9cR_ACgS4zjIE6gDB7-ATUIjyWprRGSEOmVC0C7bRBDjsaa4FrZFE12yRQSV7ucH7AnQOGOswp3L32tlAx0zK21f0plg_EcfHMOTRYc1XFgC6vKx3wKpdfQT3JYfdKGC4KhwJjqNWADPMTZ6BWxOAruK-GfO--puvvW7AwrEi1gy_Enu9n6alJ9TgGBA8CCageN5-myArdbVqctIguNdIAhAROMLKts3EI115PG89eaNxJZvYPiYGLhIHUoOLq9MbdX8BPX9CQvs"/>
+</div>
+<div>
+<span class="text-label-sm uppercase tracking-wider text-outline">President</span>
+<h3 class="font-headline-md text-headline-md text-primary mt-1">Ama Owusu</h3>
+</div>
+</div>
+<button class="flex items-center gap-2 text-secondary font-label-md hover:underline active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+                        Change
+                    </button>
+</div>
+<!-- Selection Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant p-6 rounded-xl ballot-glow flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a male student leader in a university setting, wearing a blazer over a casual shirt. The background is a slightly blurred modern campus architecture with ample natural sunlight. The image is bright and energetic, utilizing emerald green and slate grey highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmokn2GFT3JlfTfLvCMmuwV4OPM3XPaC0sScC5Evb_w9thKaXQozWlrj-P3AW2Tz0tycLCIWO0pErBJRncf68TT-KEJPB6iDk7DRg0HlkD97jpRLDNopoJrqC_8mCvevrnCtj3oF1RwrgrzspOS5Ta9G2a56_d9K20uRa877fFAdodB8AOpIaUXMG-hXkeNVGxWRfxU7UxK90vuCnR1zJaGnjhrsF39j5kUaXr_vEE6RgIKVBlg_xlN7Knh6kgi6GZkXAhBZVe-LE"/>
+</div>
+<div>
+<span class="text-label-sm uppercase tracking-wider text-outline">Vice President</span>
+<h3 class="font-headline-md text-headline-md text-primary mt-1">Liam Chen</h3>
+</div>
+</div>
+<button class="flex items-center gap-2 text-secondary font-label-md hover:underline active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+                        Change
+                    </button>
+</div>
+<!-- Selection Card 3 (Abstain example) -->
+<div class="bg-surface-container-low border border-dashed border-outline-variant p-6 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4 opacity-80">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 rounded-lg flex items-center justify-center bg-surface-container-high text-outline">
+<span class="material-symbols-outlined text-display">block</span>
+</div>
+<div>
+<span class="text-label-sm uppercase tracking-wider text-outline">Financial Secretary</span>
+<h3 class="font-headline-md text-headline-md text-on-surface-variant mt-1 italic">Abstained</h3>
+</div>
+</div>
+<button class="flex items-center gap-2 text-secondary font-label-md hover:underline active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+                        Choose
+                    </button>
+</div>
+</div>
+<!-- Warning Notice -->
+<div class="bg-error-container border-l-4 border-error p-6 rounded-lg mb-10 flex gap-4">
+<span class="material-symbols-outlined text-on-error-container flex-shrink-0">warning</span>
+<p class="text-body-md text-on-error-container leading-relaxed">
+<strong>Final Confirmation:</strong> You are about to submit your final vote. After submission, you will not be able to change your selections or vote again. Your ballot is encrypted and anonymized upon submission.
+                </p>
+</div>
+<!-- Security Receipt Preview -->
+<div class="mb-12">
+<h4 class="font-label-md text-label-md text-on-surface-variant mb-3 uppercase tracking-widest text-center">Security Verification Token</h4>
+<div class="bg-primary-container p-4 rounded-lg flex flex-col items-center gap-2">
+<code class="text-primary-fixed-dim font-mono text-body-lg tracking-[0.2em]">8XJ2-99PL-QR01-MNCX</code>
+<p class="text-label-sm text-on-primary-container">This temporary token verifies your current session's integrity.</p>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col md:flex-row gap-4 w-full">
+<button class="flex-1 h-14 rounded-full border border-outline text-primary font-label-md hover:bg-surface-container transition-all active:scale-95 flex items-center justify-center gap-2" onclick="history.back()">
+<span class="material-symbols-outlined">arrow_back</span>
+                    Go Back
+                </button>
+<button class="flex-[2] h-14 rounded-full bg-secondary text-on-secondary font-label-md hover:opacity-90 transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg" id="submitBtn" onclick="handleSubmit()">
+                    Submit Final Vote
+                    <span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Success Modal (Hidden by default) -->
+<div class="fixed inset-0 z-[100] hidden flex items-center justify-center p-margin-mobile" id="successModal">
+<div class="absolute inset-0 bg-primary opacity-40 backdrop-blur-sm"></div>
+<div class="relative bg-surface-container-lowest p-8 rounded-xl max-w-md w-full text-center shadow-2xl border border-outline-variant">
+<div class="w-20 h-20 bg-secondary-container rounded-full flex items-center justify-center mx-auto mb-6 text-on-secondary-container">
+<span class="material-symbols-outlined text-[48px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-primary mb-2">Vote Recorded</h2>
+<p class="text-body-md text-on-surface-variant mb-8">Your secret ballot has been safely encrypted and added to the official tally. A digital receipt has been sent to your academic email.</p>
+<div class="bg-surface-container-low p-4 rounded-lg mb-8 font-mono text-sm text-on-surface-variant break-all">
+                TX_ID: AIS-99283-CONF-0019283
+            </div>
+<button class="w-full h-12 rounded-full bg-primary text-on-primary font-label-md">Close &amp; Logout</button>
+</div>
+</div>
+<!-- BottomNavBar (Execution from JSON) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-20 pb-safe px-4 bg-surface dark:bg-surface-container-lowest border-t border-outline-variant shadow-lg z-50">
+<div class="flex flex-col items-center justify-center text-on-surface-variant cursor-pointer active:scale-95 duration-200">
+<span class="material-symbols-outlined text-secondary dark:text-secondary-fixed">how_to_vote</span>
+<span class="font-label-md text-label-md">Secure Vote</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant cursor-pointer active:scale-95 duration-200">
+<span class="material-symbols-outlined text-secondary dark:text-secondary-fixed">receipt_long</span>
+<span class="font-label-md text-label-md">My Ballot</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant cursor-pointer active:scale-95 duration-200">
+<span class="material-symbols-outlined text-secondary dark:text-secondary-fixed">help_outline</span>
+<span class="font-label-md text-label-md">Help</span>
+</div>
+</nav>
+<script>
+        function handleSubmit() {
+            const btn = document.getElementById('submitBtn');
+            const modal = document.getElementById('successModal');
+            
+            // Add loading state
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Submitting...';
+            btn.disabled = true;
+            btn.style.opacity = "0.7";
+            
+            // Simulate API call
+            setTimeout(() => {
+                modal.classList.remove('hidden');
+                modal.classList.add('animate-in', 'fade-in', 'zoom-in', 'duration-300');
+            }, 1500);
+        }
+
+        // Active Navigation Logic for TopAppBar (Simulation)
+        // Since we are on a confirmation screen, no specific nav is active but we can highlight current context
+    </script>
+</body></html>

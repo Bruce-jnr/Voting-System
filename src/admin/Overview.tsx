@@ -1,7 +1,43 @@
-﻿import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, Bell, CheckCircle2, ChevronRight, CircleAlert, FileSpreadsheet, History, LayoutDashboard, LoaderCircle, LogOut, Menu, MessageSquareText, Pause, Play, Plus, RefreshCw, Search, Settings, ShieldCheck, UploadCloud, UserCircle, Users, Vote, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  BarChart3,
+  Bell,
+  CheckCircle2,
+  ChevronRight,
+  CircleAlert,
+  FileSpreadsheet,
+  History,
+  LayoutDashboard,
+  LoaderCircle,
+  LogOut,
+  Menu,
+  MessageSquareText,
+  Pause,
+  Play,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  ShieldCheck,
+  UploadCloud,
+  UserCircle,
+  Users,
+  Vote,
+  X,
+} from 'lucide-react';
 import { api, type SessionUser } from '../api';
-import { Busy, ErrorBox, Empty, Field, date, initials, type Dashboard, type Election, type Page, nav } from './AdminShared';
+import {
+  Busy,
+  ErrorBox,
+  Empty,
+  Field,
+  date,
+  initials,
+  type Dashboard,
+  type Election,
+  type Page,
+  nav,
+} from './AdminShared';
 export default function Overview() {
   const [data, setData] = useState<Dashboard | null>(null),
     [error, setError] = useState('');
@@ -64,7 +100,7 @@ export default function Overview() {
           <small>SMS DELIVERY</small>
           <strong>{delivery}%</strong>
           <p>
-            {data.sms.failed} failed Â· {data.sms.pending} pending
+            {data.sms.failed} failed {data.sms.pending} pending
           </p>
         </article>
       </section>
@@ -115,7 +151,7 @@ export default function Overview() {
                 <div>
                   <strong>{item.action.replaceAll('_', ' ')}</strong>
                   <small>
-                    {item.actor || 'System'} Â· {item.entityType || 'SYSTEM'}
+                    {item.actor || 'System'}  {item.entityType || 'SYSTEM'}
                   </small>
                 </div>
                 <time>{date(item.createdAt)}</time>
@@ -129,4 +165,3 @@ export default function Overview() {
     </main>
   );
 }
-

@@ -26,7 +26,7 @@ export default function WelcomePage({ user }: { user: SessionUser }) {
             ID: <strong>{user.indexNumber}</strong>
           </p>
           <p className="lead">
-            You’re eligible to participate in the current election.
+            Youre eligible to participate in the current election.
           </p>
         </section>
         <section className="info-grid">
@@ -46,7 +46,7 @@ export default function WelcomePage({ user }: { user: SessionUser }) {
             </div>
             <h2>Single submission</h2>
             <p>
-              Once confirmed, your ballot is final. You’ll receive a
+              Once confirmed, your ballot is final. Youll receive a
               non-identifying receipt code.
             </p>
           </article>

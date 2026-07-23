@@ -164,7 +164,7 @@ export default function ConfirmPage({
             {busy ? (
               <>
                 <span className="spinner" />
-                Submitting…
+                Submitting
               </>
             ) : (
               <>

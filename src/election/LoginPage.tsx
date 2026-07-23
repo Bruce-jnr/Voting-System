@@ -94,7 +94,7 @@ export default function LoginPage({
               {busy ? (
                 <>
                   <span className="spinner" />
-                  Verifying…
+                  Verifying
                 </>
               ) : (
                 <>

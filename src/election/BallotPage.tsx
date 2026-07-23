@@ -76,9 +76,9 @@ export default function BallotPage({
               <span className="candidate-info">
                 <strong>{c.name}</strong>
                 <small>
-                  {c.programme} · {c.level}
+                  {c.programme}  {c.level}
                 </small>
-                <em>“{c.slogan}”</em>
+                <em>{c.slogan}</em>
               </span>
               <span className="radio">{selected === c.id && <Check />}</span>
             </button>

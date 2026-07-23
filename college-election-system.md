@@ -4,7 +4,7 @@
 
 The College Election Management System is a secure web-based platform that allows eligible students to vote in college elections using their index numbers and personal passwords.
 
-During voter registration, each student’s details will be uploaded into the system. The system will send an SMS to the student’s registered phone number containing:
+During voter registration, each students details will be uploaded into the system. The system will send an SMS to the students registered phone number containing:
 
 - A secure password setup link
 - A one-time password, also known as an OTP
@@ -17,7 +17,7 @@ Once voting begins, students can log in using their:
 - Index number
 - Password
 
-After a successful login, the system will display the student’s name and provide access to the election ballot.
+After a successful login, the system will display the students name and provide access to the election ballot.
 
 Each eligible voter can vote only once.
 
@@ -243,7 +243,7 @@ The administrator should be able to download a report showing rejected records a
 
 # 9. SMS Password Setup Process
 
-After a voter is registered, the system should send an SMS to the voter’s registered phone number.
+After a voter is registered, the system should send an SMS to the voters registered phone number.
 
 An example SMS message is shown below:
 
@@ -251,7 +251,7 @@ An example SMS message is shown below:
 
 The SMS should contain:
 
-- Student’s name
+- Students name
 - Secure password setup link
 - Six-digit OTP
 - Expiration date or time
@@ -370,9 +370,9 @@ After the student submits the login form, the system should check:
 
 ---
 
-# 14. Displaying the Student’s Name
+# 14. Displaying the Students Name
 
-The student’s name should only be displayed after the index number and password have been verified.
+The students name should only be displayed after the index number and password have been verified.
 
 Example:
 
@@ -516,7 +516,7 @@ Examples include:
 - Vice President
 - General Secretary
 - Financial Secretary
-- Women’s Commissioner
+- Womens Commissioner
 - Entertainment Secretary
 - Organizing Secretary
 - Hall Representative
@@ -602,7 +602,7 @@ Recommended image restrictions:
 
 ```text
 Maximum file size: 2 MB
-Recommended dimensions: 600 × 600 pixels
+Recommended dimensions: 600  600 pixels
 ```
 
 The backend should validate the actual file type and not depend only on the file extension.
@@ -624,7 +624,7 @@ Candidates should generally not be deleted after voting begins.
 
 If a candidate withdraws after voting begins, the system should record:
 
-- Who changed the candidate’s status
+- Who changed the candidates status
 - Date and time of the change
 - Reason for the change
 - Previous status
@@ -663,7 +663,7 @@ The voting process should follow these steps:
 2. Student enters the index number.
 3. Student enters the password.
 4. System authenticates the student.
-5. System displays the student’s name.
+5. System displays the students name.
 6. System checks voting eligibility.
 7. System checks whether the election is open.
 8. System checks whether the student has already voted.
@@ -845,7 +845,7 @@ The administrator should be able to know:
 The administrator should not be able to know:
 
 - Which candidate a specific voter selected
-- The contents of a specific voter’s ballot
+- The contents of a specific voters ballot
 
 ---
 
@@ -1022,9 +1022,9 @@ Voter turnout can be calculated using:
 ```text
 Turnout Percentage =
 Number of voters who voted
-÷
+
 Total eligible voters
-×
+
 100
 ```
 
@@ -1090,9 +1090,9 @@ Candidate percentage can be calculated using:
 ```text
 Candidate Percentage =
 Candidate Votes
-÷
+
 Total Valid Votes in Category
-×
+
 100
 ```
 
@@ -1592,7 +1592,7 @@ The system must never:
 
 - Allow a voter to vote twice
 - Allow administrators to edit submitted votes
-- Allow administrators to identify a voter’s candidate selections
+- Allow administrators to identify a voters candidate selections
 - Allow votes after the election closes
 - Allow votes before the election opens
 - Allow unregistered users to vote
@@ -1901,52 +1901,52 @@ Secrets should never be uploaded to GitHub.
 
 ```text
 college-election-system/
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── layouts/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   ├── contexts/
-│   │   ├── types/
-│   │   ├── utils/
-│   │   └── routes/
-│   │
-│   ├── public/
-│   └── package.json
-│
-├── backend/
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   ├── routes/
-│   │   ├── middleware/
-│   │   ├── validators/
-│   │   ├── models/
-│   │   ├── repositories/
-│   │   ├── jobs/
-│   │   ├── utils/
-│   │   ├── config/
-│   │   └── types/
-│   │
-│   ├── uploads/
-│   └── package.json
-│
-├── database/
-│   ├── migrations/
-│   ├── seeds/
-│   └── schema.sql
-│
-├── documentation/
-│   ├── system-requirements.md
-│   ├── api-documentation.md
-│   └── deployment-guide.md
-│
-├── .env.example
-├── .gitignore
-└── README.md
+
+ frontend/
+    src/
+       components/
+       pages/
+       layouts/
+       hooks/
+       services/
+       contexts/
+       types/
+       utils/
+       routes/
+   
+    public/
+    package.json
+
+ backend/
+    src/
+       controllers/
+       services/
+       routes/
+       middleware/
+       validators/
+       models/
+       repositories/
+       jobs/
+       utils/
+       config/
+       types/
+   
+    uploads/
+    package.json
+
+ database/
+    migrations/
+    seeds/
+    schema.sql
+
+ documentation/
+    system-requirements.md
+    api-documentation.md
+    deployment-guide.md
+
+ .env.example
+ .gitignore
+ README.md
 ```
 
 ---
@@ -1959,31 +1959,31 @@ The main workflow will be:
 
 ```text
 Administrator uploads eligible voters
-        ↓
+        
 System sends SMS setup link and OTP
-        ↓
+        
 Student verifies OTP
-        ↓
+        
 Student creates preferred password
-        ↓
+        
 Election opens at the scheduled time
-        ↓
+        
 Student logs in using index number and password
-        ↓
-System displays the student’s name
-        ↓
+        
+System displays the students name
+        
 Student selects candidates
-        ↓
+        
 Student reviews and submits the ballot
-        ↓
+        
 System records an anonymous ballot
-        ↓
+        
 Student is marked as having voted
-        ↓
+        
 Administrator monitors live turnout
-        ↓
+        
 Election closes automatically
-        ↓
+        
 Administrator reviews and publishes results
 ```
 

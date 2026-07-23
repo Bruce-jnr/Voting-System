@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Bell, CheckCircle2, ChevronRight, CircleAlert, FileSpreadsheet, History, LayoutDashboard, LoaderCircle, LogOut, Menu, MessageSquareText, Pause, Play, Plus, RefreshCw, Search, Settings, ShieldCheck, UploadCloud, UserCircle, Users, Vote, X } from 'lucide-react';
 import { api, type SessionUser } from '../api';
 import { Busy, ErrorBox, Empty, Field, date, initials, type Dashboard, type Election, type Page, nav } from './AdminShared';
@@ -165,7 +165,7 @@ function ElectionCard({
           </span>
           <h2>{election.title}</h2>
           <p>
-            {election.academicYear} Â· {date(election.startAt)} to{' '}
+            {election.academicYear}  {date(election.startAt)} to{' '}
             {date(election.closeAt)}
           </p>
         </div>
@@ -402,7 +402,7 @@ function CandidateManager({
           <label className="candidate-photo-field">
             <UploadCloud />
             <span>{photo ? photo.name : 'Upload candidate photograph'}</span>
-            <small>JPG, PNG, or WebP Â· maximum configured upload size</small>
+            <small>JPG, PNG, or WebP  maximum configured upload size</small>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"

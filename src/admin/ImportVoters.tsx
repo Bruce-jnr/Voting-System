@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Bell, CheckCircle2, ChevronRight, CircleAlert, FileSpreadsheet, History, LayoutDashboard, LoaderCircle, LogOut, Menu, MessageSquareText, Pause, Play, Plus, RefreshCw, Search, Settings, ShieldCheck, UploadCloud, UserCircle, Users, Vote, X } from 'lucide-react';
 import { api, type SessionUser } from '../api';
 import { Busy, ErrorBox, Empty, Field, date, initials, type Dashboard, type Election, type Page, nav } from './AdminShared';
@@ -50,7 +50,7 @@ export default function ImportVoters() {
             <strong>{file?.name || 'Drop your voter list here'}</strong>
             <p>
               {file
-                ? `${Math.round(file.size / 1024)} KB Â· ready to validate`
+                ? `${Math.round(file.size / 1024)} KB  ready to validate`
                 : 'CSV or XLSX, maximum 10 MB'}
             </p>
             <span>Browse files</span>
@@ -63,7 +63,7 @@ export default function ImportVoters() {
             {busy ? (
               <>
                 <LoaderCircle className="spin" />
-                Importingâ€¦
+                Importing
               </>
             ) : (
               <>

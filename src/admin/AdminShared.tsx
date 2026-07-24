@@ -53,6 +53,7 @@ export type Dashboard = {
     actor: string | null;
   }>;
 };
+export type PaginationMeta = { page: number; limit: number; total: number; totalPages: number };
 export const nav: Array<[Page, typeof Vote]> = [
   ['Overview', LayoutDashboard],
   ['Elections', Vote],
@@ -118,4 +119,7 @@ export function Empty({ title, body }: { title: string; body: string }) {
       <p>{body}</p>
     </div>
   );
+}
+export function Pagination({meta,onPage}:{meta:PaginationMeta;onPage:(page:number)=>void}) {
+  return <div className="pagination"><span>Page {meta.page} of {meta.totalPages} ({meta.total} records)</span><div><button disabled={meta.page<=1} onClick={()=>onPage(meta.page-1)}>Previous</button><button disabled={meta.page>=meta.totalPages} onClick={()=>onPage(meta.page+1)}>Next</button></div></div>;
 }

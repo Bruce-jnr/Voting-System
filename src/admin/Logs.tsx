@@ -30,6 +30,8 @@ import {
   Busy,
   ErrorBox,
   Empty,
+  Pagination,
+  type PaginationMeta,
   Field,
   date,
   initials,
@@ -41,16 +43,18 @@ import {
 export default function Logs({ kind }: { kind: 'sms' | 'audit' }) {
   const [items, setItems] = useState<Array<Record<string, unknown>>>([]),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [page,setPage]=useState(1),
+    [pagination,setPagination]=useState<PaginationMeta>({page:1,limit:25,total:0,totalPages:1});
   const load = useCallback(() => {
     setLoading(true);
-    api<{ logs: Array<Record<string, unknown>> }>(
-      kind === 'sms' ? '/admin/sms-logs' : '/admin/audit-logs',
+    api<{ logs: Array<Record<string, unknown>>; pagination?:PaginationMeta }>(
+      kind === 'sms' ? '/admin/sms-logs' : `/admin/audit-logs?page=${page}&limit=25`,
     )
-      .then((x) => setItems(x.logs))
+      .then((x) => {setItems(x.logs);if(x.pagination)setPagination(x.pagination)})
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [kind]);
+  }, [kind,page]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -123,6 +127,7 @@ export default function Logs({ kind }: { kind: 'sms' | 'audit' }) {
               body="Records will appear when system actions occur."
             />
           )}
+          {kind==='audit'&&<Pagination meta={pagination} onPage={setPage}/>}
         </div>
       )}
     </main>

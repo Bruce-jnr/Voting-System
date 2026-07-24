@@ -161,19 +161,51 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
-CREATE OR REPLACE VIEW voters AS
-SELECT
-  id,
-  index_number,
-  full_name,
-  phone_number,
-  email,
-  account_status,
-  password_setup_completed,
-  failed_login_attempts,
-  locked_until,
-  last_login_at,
-  created_at,
-  updated_at
-FROM users
-WHERE role = 'VOTER';
+CREATE TABLE IF NOT EXISTS voters (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  election_id BIGINT UNSIGNED NOT NULL,
+  index_number VARCHAR(64) NOT NULL,
+  voter_key_hash CHAR(64) NOT NULL,
+  voter_key_hint VARCHAR(12) NOT NULL,
+  full_name VARCHAR(160) NOT NULL,
+  phone_number VARCHAR(24) NOT NULL,
+  email VARCHAR(190) NULL,
+  password_hash VARCHAR(255) NULL,
+  account_status ENUM('PENDING','ACTIVE','DISABLED') NOT NULL DEFAULT 'PENDING',
+  password_setup_completed BOOLEAN NOT NULL DEFAULT FALSE,
+  failed_login_attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  locked_until DATETIME NULL,
+  last_login_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_election_index (election_id,index_number),
+  UNIQUE KEY uq_voter_key_hash (voter_key_hash),
+  CONSTRAINT fk_voters_election FOREIGN KEY (election_id) REFERENCES elections(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS voter_password_tokens (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  voter_id BIGINT UNSIGNED NOT NULL,
+  purpose ENUM('SETUP','RESET') NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  otp_hash VARCHAR(255) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  attempt_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_voter_token_hash (token_hash),
+  CONSTRAINT fk_voter_tokens_voter FOREIGN KEY (voter_id) REFERENCES voters(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS voter_participation (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  voter_id BIGINT UNSIGNED NOT NULL,
+  completed BOOLEAN NOT NULL DEFAULT FALSE,
+  completed_at DATETIME NULL,
+  receipt_code VARCHAR(40) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_scoped_voter (voter_id),
+  UNIQUE KEY uq_scoped_receipt (receipt_code),
+  CONSTRAINT fk_scoped_participation_voter FOREIGN KEY (voter_id) REFERENCES voters(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -2,7 +2,7 @@ import { Check, ShieldCheck, UserCircle } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { SessionUser } from '../api';
 
-export type Selections = Record<string, string>;
+export type Selections = Record<string, string | number>;
 
 export function Brand() {
   return (

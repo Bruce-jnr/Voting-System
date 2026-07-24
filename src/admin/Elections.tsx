@@ -1,12 +1,55 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, Bell, CheckCircle2, ChevronRight, CircleAlert, FileSpreadsheet, History, LayoutDashboard, LoaderCircle, LogOut, Menu, MessageSquareText, Pause, Play, Plus, RefreshCw, Search, Settings, ShieldCheck, UploadCloud, UserCircle, Users, Vote, X } from 'lucide-react';
+import {
+  BarChart3,
+  Bell,
+  CheckCircle2,
+  ChevronRight,
+  CircleAlert,
+  FileSpreadsheet,
+  History,
+  LayoutDashboard,
+  LoaderCircle,
+  LogOut,
+  Menu,
+  MessageSquareText,
+  Pause,
+  Play,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  ShieldCheck,
+  UploadCloud,
+  UserCircle,
+  Users,
+  Vote,
+  X,
+} from 'lucide-react';
 import { api, type SessionUser } from '../api';
-import { Busy, ErrorBox, Empty, Field, date, initials, type Dashboard, type Election, type Page, nav } from './AdminShared';
-export default function Elections({ onResults }: { onResults: (id: number) => void }) {
+import {
+  Busy,
+  ErrorBox,
+  Empty,
+  Field,
+  date,
+  initials,
+  type Dashboard,
+  type Election,
+  type Page,
+  nav,
+} from './AdminShared';
+import { useAdminModal } from './AdminModal';
+export default function Elections({
+  onResults,
+}: {
+  onResults: (id: number) => void;
+}) {
+  const modal=useAdminModal();
   const [items, setItems] = useState<Election[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(''),
-    [show, setShow] = useState(false);
+    [show, setShow] = useState(false),
+    [editing, setEditing] = useState<Election | null>(null);
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -28,19 +71,45 @@ export default function Elections({ onResults }: { onResults: (id: number) => vo
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api('/admin/elections', {
-        method: 'POST',
-        body: JSON.stringify(form),
-      });
+      await api(
+        editing ? `/admin/elections/${editing.id}` : '/admin/elections',
+        {
+          method: editing ? 'PATCH' : 'POST',
+          body: JSON.stringify(form),
+        },
+      );
       setShow(false);
+      setEditing(null);
       setForm({ ...form, title: '', description: '' });
       load();
     } catch (x) {
       setError(x instanceof Error ? x.message : 'Unable to create election');
     }
   };
+  const edit = (election: Election) => {
+    setEditing(election);
+    setForm({
+      title: election.title,
+      description: election.description || '',
+      academicYear: election.academicYear,
+      startAt: election.startAt.slice(0, 16),
+      closeAt: election.closeAt.slice(0, 16),
+      timezone: election.timezone,
+    });
+    setShow(true);
+    window.scrollTo(0, 0);
+  };
+  const remove = async (id: number) => {
+    if(!(await modal.confirm('Delete election','Permanently delete this election? This is allowed only when no ballots exist.','Delete election')))return;
+    try {
+      await api(`/admin/elections/${id}`, { method: 'DELETE' });
+      load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Delete failed');
+    }
+  };
   const action = async (id: number, name: string) => {
-    if (!confirm(`Confirm election action: ${name}?`)) return;
+    if(!(await modal.confirm('Election action',`Confirm election action: ${name}?`,name)))return;
     try {
       await api(`/admin/elections/${id}/${name}`, { method: 'POST' });
       load();
@@ -49,13 +118,19 @@ export default function Elections({ onResults }: { onResults: (id: number) => vo
     }
   };
   return (
-    <main className="admin-content">
+    <main className="admin-content">{modal.element}
       <div className="admin-title">
         <div>
           <h1>Elections</h1>
           <p>Create, configure, schedule, and control elections.</p>
         </div>
-        <button className="primary-button" onClick={() => setShow(true)}>
+        <button
+          className="primary-button"
+          onClick={() => {
+            setEditing(null);
+            setShow(true);
+          }}
+        >
           <Plus />
           New election
         </button>
@@ -64,7 +139,7 @@ export default function Elections({ onResults }: { onResults: (id: number) => vo
       {show && (
         <form className="panel admin-form" onSubmit={create}>
           <div className="panel-title">
-            <h2>Create election</h2>
+            <h2>{editing ? 'Edit election' : 'Create election'}</h2>
             <button type="button" onClick={() => setShow(false)}>
               <X />
             </button>
@@ -117,7 +192,9 @@ export default function Elections({ onResults }: { onResults: (id: number) => vo
               />
             </Field>
           </div>
-          <button className="primary-button">Create election</button>
+          <button className="primary-button">
+            {editing ? 'Save changes' : 'Create election'}
+          </button>
         </form>
       )}
       {loading ? (
@@ -131,6 +208,8 @@ export default function Elections({ onResults }: { onResults: (id: number) => vo
               action={action}
               onResults={onResults}
               refresh={load}
+              onEdit={edit}
+              onDelete={remove}
             />
           ))}
         </div>
@@ -149,11 +228,15 @@ function ElectionCard({
   action,
   onResults,
   refresh,
+  onEdit,
+  onDelete,
 }: {
   election: Election;
   action: (id: number, a: string) => void;
   onResults: (id: number) => void;
   refresh: () => void;
+  onEdit: (election: Election) => void;
+  onDelete: (id: number) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   return (
@@ -165,11 +248,13 @@ function ElectionCard({
           </span>
           <h2>{election.title}</h2>
           <p>
-            {election.academicYear}  {date(election.startAt)} to{' '}
+            {election.academicYear} {date(election.startAt)} to{' '}
             {date(election.closeAt)}
           </p>
         </div>
         <div className="row-actions">
+          <button onClick={() => onEdit(election)}>Edit</button>
+          <button onClick={() => onDelete(election.id)}>Delete</button>
           {election.status === 'DRAFT' && (
             <button onClick={() => action(election.id, 'schedule')}>
               <ShieldCheck />
@@ -223,6 +308,7 @@ function ElectionConfig({
   election: Election;
   refresh: () => void;
 }) {
+  const modal=useAdminModal();
   const [cats, setCats] = useState<
       Array<{
         id: number;
@@ -261,8 +347,30 @@ function ElectionConfig({
     load();
     refresh();
   };
+  const editCategory = async (cat: (typeof cats)[number]) => {
+    const updated=await modal.prompt('Edit category','Enter the category name.',cat.name);
+    if (!updated || updated === cat.name) return;
+    try {
+      await api(`/admin/categories/${cat.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name: updated }),
+      });
+      load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Update failed');
+    }
+  };
+  const deleteCategory = async (cat: (typeof cats)[number]) => {
+    if(!(await modal.confirm('Delete category',`Delete category "${cat.name}" and all its candidates?`,'Delete category')))return;
+    try {
+      await api(`/admin/categories/${cat.id}`, { method: 'DELETE' });
+      load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Delete failed');
+    }
+  };
   return (
-    <div className="election-config">
+    <div className="election-config">{modal.element}
       <h3>Ballot categories and candidates</h3>
       {error && <ErrorBox message={error} />}
       <form className="inline-form" onSubmit={add}>
@@ -278,7 +386,12 @@ function ElectionConfig({
         </button>
       </form>
       {cats.map((cat) => (
-        <CandidateManager category={cat} key={cat.id} />
+        <CandidateManager
+          category={cat}
+          key={cat.id}
+          onEditCategory={() => editCategory(cat)}
+          onDeleteCategory={() => deleteCategory(cat)}
+        />
       ))}
     </div>
   );
@@ -286,9 +399,14 @@ function ElectionConfig({
 
 function CandidateManager({
   category,
+  onEditCategory,
+  onDeleteCategory,
 }: {
   category: { id: number; name: string };
+  onEditCategory: () => void;
+  onDeleteCategory: () => void;
 }) {
+  const modal=useAdminModal();
   const [items, setItems] = useState<
       Array<{
         id: number;
@@ -308,7 +426,8 @@ function CandidateManager({
       slogan: '',
     }),
     [photo, setPhoto] = useState<File | null>(null),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [editingId, setEditingId] = useState<number | null>(null);
   const load = useCallback(
     () =>
       api<{ candidates: typeof items }>(
@@ -333,10 +452,15 @@ function CandidateManager({
     Object.entries(form).forEach(([k, v]) => body.append(k, v));
     if (photo) body.append('photo', photo);
     try {
-      await api(`/admin/categories/${category.id}/candidates`, {
-        method: 'POST',
-        body,
-      });
+      await api(
+        editingId
+          ? `/admin/candidates/${editingId}`
+          : `/admin/categories/${category.id}/candidates`,
+        {
+          method: editingId ? 'PATCH' : 'POST',
+          body,
+        },
+      );
       setShow(false);
       setForm({
         fullName: '',
@@ -346,6 +470,7 @@ function CandidateManager({
         slogan: '',
       });
       setPhoto(null);
+      setEditingId(null);
       void load();
     } catch (cause) {
       setError(
@@ -353,10 +478,36 @@ function CandidateManager({
       );
     }
   };
+  const editCandidate = (candidate: (typeof items)[number]) => {
+    setEditingId(candidate.id);
+    setForm({
+      fullName: candidate.full_name,
+      ballotNumber: String(candidate.ballot_number),
+      programme: candidate.programme || '',
+      level: (candidate as typeof candidate & { level?: string }).level || '',
+      slogan:
+        (candidate as typeof candidate & { slogan?: string }).slogan || '',
+    });
+    setPhoto(null);
+    setShow(true);
+  };
+  const deleteCandidate = async (candidate: (typeof items)[number]) => {
+    if(!(await modal.confirm('Delete candidate',`Delete candidate "${candidate.full_name}"?`,'Delete candidate')))return;
+    try {
+      await api(`/admin/candidates/${candidate.id}`, { method: 'DELETE' });
+      void load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Delete failed');
+    }
+  };
   return (
-    <div className="category-block">
+    <div className="category-block">{modal.element}
       <div>
         <strong>{category.name}</strong>
+        <span className="table-actions">
+          <button onClick={onEditCategory}>Edit category</button>
+          <button onClick={onDeleteCategory}>Delete category</button>
+        </span>
         <button onClick={() => setShow(!show)}>
           <Plus />
           Candidate
@@ -402,14 +553,16 @@ function CandidateManager({
           <label className="candidate-photo-field">
             <UploadCloud />
             <span>{photo ? photo.name : 'Upload candidate photograph'}</span>
-            <small>JPG, PNG, or WebP  maximum configured upload size</small>
+            <small>JPG, PNG, or WebP maximum configured upload size</small>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => setPhoto(e.target.files?.[0] || null)}
             />
           </label>
-          <button className="primary-button">Save candidate</button>
+          <button className="primary-button">
+            {editingId ? 'Save changes' : 'Save candidate'}
+          </button>
         </form>
       )}
       <div className="candidate-chips">
@@ -424,6 +577,10 @@ function CandidateManager({
               {c.full_name}
               <small>{c.status}</small>
             </span>
+            <span className="table-actions">
+              <button onClick={() => editCandidate(c)}>Edit</button>
+              <button onClick={() => deleteCandidate(c)}>Delete</button>
+            </span>
           </span>
         ))}
         {!items.length && <em>No candidates added</em>}
@@ -431,4 +588,3 @@ function CandidateManager({
     </div>
   );
 }
-

@@ -26,13 +26,15 @@ export type SessionUser = {
   indexNumber: string;
   fullName: string;
   role: 'VOTER' | 'OFFICER' | 'ADMIN' | 'SUPER_ADMIN';
+  electionId?: number;
+  electionTitle?: string;
 };
 
 export const authApi = {
-  login: (indexNumber: string, password: string) =>
+  login: (indexNumber: string, password: string, voterKey?: string) =>
     api<{ user: SessionUser }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ indexNumber, password }),
+      body: JSON.stringify({ indexNumber, password, voterKey }),
     }),
   me: () => api<{ user: SessionUser }>('/auth/me'),
   logout: () => api<void>('/auth/logout', { method: 'POST' }),

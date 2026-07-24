@@ -6,12 +6,12 @@ import {
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { categories } from './data';
+import type { Category } from './data';
 import { Progress, PublicHeader, type Selections } from './ElectionShared';
 
-export default function ReviewPage({ selections }: { selections: Selections }) {
+export default function ReviewPage({ categories,selections }: { categories:Category[];selections: Selections }) {
   const navigate = useNavigate(),
-    complete = categories.filter((c) => selections[c.id]).length;
+    complete = categories.filter((c) => selections[String(c.id)]).length;
   return (
     <div className="page-shell">
       <PublicHeader />
@@ -39,7 +39,7 @@ export default function ReviewPage({ selections }: { selections: Selections }) {
         </div>
         <section className="review-list">
           {categories.map((category) => {
-            const id = selections[category.id],
+            const id = selections[String(category.id)],
               candidate = category.candidates.find((c) => c.id === id);
             return (
               <article key={category.id}>

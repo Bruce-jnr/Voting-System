@@ -1,5 +1,5 @@
 export type Candidate = {
-  id: string;
+  id: string | number;
   name: string;
   programme: string;
   level: string;
@@ -10,7 +10,7 @@ export type Candidate = {
 };
 
 export type Category = {
-  id: string;
+  id: string | number;
   title: string;
   description: string;
   candidates: Candidate[];

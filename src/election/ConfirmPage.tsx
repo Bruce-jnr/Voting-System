@@ -11,13 +11,17 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api, authApi } from '../api';
-import { categories } from './data';
+import type { Category } from './data';
 import { Progress, PublicHeader, type Selections } from './ElectionShared';
 
 export default function ConfirmPage({
+  categories,
+  electionId,
   selections,
   reset,
 }: {
+  categories:Category[];
+  electionId?:number;
   selections: Selections;
   reset: () => void;
 }) {
@@ -32,36 +36,10 @@ export default function ConfirmPage({
     setBusy(true);
     setError('');
     try {
-      const { election } = await api<{ election: { id: number } }>(
-        '/voter/elections/current',
-      );
-      const ballot = await api<{
-        categories: Array<{
-          id: number;
-          title: string;
-          candidates: Array<{ id: number; name: string }>;
-        }>;
-      }>(`/voter/elections/${election.id}/ballot`);
-      const payload = ballot.categories.map((db) => {
-        const local = categories.find(
-            (c) => c.title.toLowerCase() === db.title.toLowerCase(),
-          ),
-          choice = local ? selections[local.id] : undefined,
-          candidate = db.candidates.find(
-            (c) =>
-              c.name.toLowerCase() ===
-              local?.candidates
-                .find((x) => x.id === choice)
-                ?.name.toLowerCase(),
-          );
-        return {
-          categoryId: db.id,
-          candidateIds: candidate ? [candidate.id] : [],
-          abstain: choice === 'abstain',
-        };
-      });
+      if(!electionId)throw new Error('Election session is missing');
+      const payload=categories.map(category=>{const choice=selections[String(category.id)];return {categoryId:Number(category.id),candidateIds:choice==='abstain'?[]:[Number(choice)],abstain:choice==='abstain'}});
       const result = await api<{ receiptCode: string; submittedAt: string }>(
-        `/voter/elections/${election.id}/vote`,
+        `/voter/elections/${electionId}/vote`,
         { method: 'POST', body: JSON.stringify({ selections: payload }) },
       );
       setSubmitted(result);

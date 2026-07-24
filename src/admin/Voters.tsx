@@ -1,12 +1,16 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Bell, CheckCircle2, ChevronRight, CircleAlert, FileSpreadsheet, History, LayoutDashboard, LoaderCircle, LogOut, Menu, MessageSquareText, Pause, Play, Plus, RefreshCw, Search, Settings, ShieldCheck, UploadCloud, UserCircle, Users, Vote, X } from 'lucide-react';
 import { api, type SessionUser } from '../api';
-import { Busy, ErrorBox, Empty, Field, date, initials, type Dashboard, type Election, type Page, nav } from './AdminShared';
+import { Busy, ErrorBox, Empty, Pagination, date, type PaginationMeta } from './AdminShared';
+import { useAdminModal } from './AdminModal';
 export default function Voters() {
+  const modal=useAdminModal();
+  const [elections,setElections]=useState<Array<{id:number;title:string}>>([]),[electionId,setElectionId]=useState(0);
   const [items, setItems] = useState<
       Array<{
         id: number;
         indexNumber: string;
+        voterKeyHint:string;
         fullName: string;
         phoneNumber: string;
         accountStatus: string;
@@ -16,16 +20,20 @@ export default function Voters() {
     >([]),
     [search, setSearch] = useState(''),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [page,setPage]=useState(1),
+    [pagination,setPagination]=useState<PaginationMeta>({page:1,limit:25,total:0,totalPages:1});
   const load = useCallback(() => {
+    if(!electionId){setLoading(false);return}
     setLoading(true);
-    api<{ voters: typeof items }>(
-      `/admin/voters?search=${encodeURIComponent(search)}`,
+    api<{ voters: typeof items; pagination:PaginationMeta }>(
+      `/admin/voters?electionId=${electionId}&search=${encodeURIComponent(search)}&page=${page}&limit=25`,
     )
-      .then((x) => setItems(x.voters))
+      .then((x) => {setItems(x.voters);setPagination(x.pagination)})
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [search]);
+  }, [search,page,electionId]);
+  useEffect(()=>{api<{elections:Array<{id:number;title:string}>}>('/admin/elections').then(x=>{setElections(x.elections);if(x.elections[0])setElectionId(x.elections[0].id)})},[]);
   useEffect(() => {
     const id = setTimeout(load, 250);
     return () => clearTimeout(id);
@@ -43,13 +51,13 @@ export default function Voters() {
   const resend = async (id: number) => {
     try {
       await api(`/admin/voters/${id}/resend-setup-sms`, { method: 'POST' });
-      alert('A new password setup message was queued.');
+      modal.notice('SMS queued','A new password setup message was queued.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'SMS failed');
     }
   };
   return (
-    <main className="admin-content">
+    <main className="admin-content">{modal.element}
       <div className="admin-title">
         <div>
           <h1>Voters</h1>
@@ -57,13 +65,14 @@ export default function Voters() {
         </div>
       </div>
       {error && <ErrorBox message={error} />}
+      <div className="panel toolbar"><select value={electionId} onChange={e=>{setElectionId(Number(e.target.value));setPage(1)}}><option value={0}>Select election</option>{elections.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select></div>
       <div className="panel toolbar">
         <label>
           <Search />
           <input
             placeholder="Search index number or name"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {setSearch(e.target.value);setPage(1)}}
           />
         </label>
         <button className="secondary-button" onClick={load}>
@@ -80,6 +89,7 @@ export default function Voters() {
               <tr>
                 <th>VOTER</th>
                 <th>INDEX NUMBER</th>
+                <th>VOTER KEY</th>
                 <th>PHONE</th>
                 <th>PASSWORD</th>
                 <th>STATUS</th>
@@ -92,6 +102,7 @@ export default function Voters() {
                 <tr key={v.id}>
                   <td>{v.fullName}</td>
                   <td>{v.indexNumber}</td>
+                  <td>Ends in {v.voterKeyHint}</td>
                   <td>{v.phoneNumber}</td>
                   <td>{v.passwordSetupCompleted ? 'Configured' : 'Pending'}</td>
                   <td>
@@ -120,6 +131,7 @@ export default function Voters() {
               body="Import voters or change the search query."
             />
           )}
+          <Pagination meta={pagination} onPage={setPage}/>
         </div>
       )}
     </main>

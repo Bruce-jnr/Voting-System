@@ -10,14 +10,15 @@ router.use(auth,roles('VOTER'))
 
 router.get('/elections/current',async(req,res)=>{
   const [items]=await db.query<RowDataPacket[]>(`SELECT e.id,e.title,e.description,e.academic_year academicYear,e.start_at startAt,e.close_at closeAt,e.timezone,e.status,
-    ep.completed,ep.receipt_code receiptCode FROM elections e LEFT JOIN election_participation ep ON ep.election_id=e.id AND ep.voter_id=?
-    WHERE e.status IN ('OPEN','SCHEDULED','PAUSED') ORDER BY FIELD(e.status,'OPEN','PAUSED','SCHEDULED'),e.start_at LIMIT 1`,[req.user!.id])
+    vp.completed,vp.receipt_code receiptCode FROM voters v JOIN elections e ON e.id=v.election_id LEFT JOIN voter_participation vp ON vp.voter_id=v.id
+    WHERE v.id=? AND e.id=? LIMIT 1`,[req.user!.id,req.user!.electionId])
   if(!items[0]) throw new ApiError(404,'No active election','NO_ELECTION')
   res.json({election:items[0]})
 })
 
 router.get('/elections/:electionId/ballot',async(req,res)=>{
   const electionId=z.coerce.number().int().positive().parse(req.params.electionId)
+  if(electionId!==req.user!.electionId) throw new ApiError(403,'This voter key belongs to a different election')
   const [elections]=await db.query<RowDataPacket[]>(`SELECT id,title,description,start_at startAt,close_at closeAt,status FROM elections WHERE id=?`,[electionId])
   if(!elections[0]) throw new ApiError(404,'Election not found')
   const [categories]=await db.query<RowDataPacket[]>(`SELECT id,name title,description,display_order displayOrder,minimum_selections minimumSelections,maximum_selections maximumSelections,abstention_allowed abstentionAllowed FROM categories WHERE election_id=? AND status='ACTIVE' ORDER BY display_order,id`,[electionId])
@@ -26,22 +27,24 @@ router.get('/elections/:electionId/ballot',async(req,res)=>{
 })
 
 router.get('/elections/:electionId/participation',async(req,res)=>{
-  const [items]=await db.query<RowDataPacket[]>(`SELECT eligible,completed,completed_at completedAt,receipt_code receiptCode FROM election_participation WHERE election_id=? AND voter_id=?`,[req.params.electionId,req.user!.id])
-  res.json({participation:items[0]??{eligible:false,completed:false}})
+  if(Number(req.params.electionId)!==req.user!.electionId) throw new ApiError(403,'This voter key belongs to a different election')
+  const [items]=await db.query<RowDataPacket[]>(`SELECT TRUE eligible,completed,completed_at completedAt,receipt_code receiptCode FROM voter_participation WHERE voter_id=?`,[req.user!.id])
+  res.json({participation:items[0]??{eligible:true,completed:false}})
 })
 
 router.post('/elections/:electionId/vote',async(req,res)=>{
   const electionId=z.coerce.number().int().positive().parse(req.params.electionId)
+  if(electionId!==req.user!.electionId) throw new ApiError(403,'This voter key belongs to a different election')
   const input=z.object({selections:z.array(z.object({categoryId:z.coerce.number().int().positive(),candidateIds:z.array(z.coerce.number().int().positive()).max(10),abstain:z.boolean().default(false)})).min(1).max(50)}).parse(req.body)
   const result=await transaction(async connection=>{
     const [elections]=await connection.query<RowDataPacket[]>(`SELECT * FROM elections WHERE id=? FOR UPDATE`,[electionId])
     const election=elections[0]
     if(!election) throw new ApiError(404,'Election not found')
     if(election.status!=='OPEN'||new Date(election.start_at)>new Date()||new Date(election.close_at)<=new Date()) throw new ApiError(409,'Election is not currently open','ELECTION_CLOSED')
-    await connection.execute(`INSERT IGNORE INTO election_participation(election_id,voter_id,eligible) VALUES (?,?,TRUE)`,[electionId,req.user!.id])
-    const [participations]=await connection.query<RowDataPacket[]>(`SELECT * FROM election_participation WHERE election_id=? AND voter_id=? FOR UPDATE`,[electionId,req.user!.id])
+    await connection.execute(`INSERT IGNORE INTO voter_participation(voter_id) VALUES (?)`,[req.user!.id])
+    const [participations]=await connection.query<RowDataPacket[]>(`SELECT * FROM voter_participation WHERE voter_id=? FOR UPDATE`,[req.user!.id])
     const participation=participations[0]
-    if(!participation?.eligible) throw new ApiError(403,'You are not eligible for this election')
+    if(!participation) throw new ApiError(403,'Voter registration not found')
     if(participation.completed) throw new ApiError(409,'You have already voted in this election','ALREADY_VOTED')
     const [categories]=await connection.query<RowDataPacket[]>(`SELECT * FROM categories WHERE election_id=? AND status='ACTIVE' ORDER BY display_order`,[electionId])
     if(input.selections.length!==categories.length) throw new ApiError(400,'A selection is required for every category')
@@ -62,7 +65,7 @@ router.post('/elections/:electionId/vote',async(req,res)=>{
       if(choice.abstain) await connection.execute(`INSERT INTO vote_selections(ballot_id,category_id,candidate_id,abstained) VALUES (?,?,NULL,TRUE)`,[ballotId,choice.categoryId])
       else for(const candidateId of choice.candidateIds) await connection.execute(`INSERT INTO vote_selections(ballot_id,category_id,candidate_id,abstained) VALUES (?,?,?,FALSE)`,[ballotId,choice.categoryId,candidateId])
     }
-    await connection.execute(`UPDATE election_participation SET completed=TRUE,completed_at=UTC_TIMESTAMP(),receipt_code=? WHERE id=?`,[receipt,participation.id])
+    await connection.execute(`UPDATE voter_participation SET completed=TRUE,completed_at=UTC_TIMESTAMP(),receipt_code=? WHERE id=?`,[receipt,participation.id])
     return {receiptCode:receipt,submittedAt:new Date().toISOString()}
   })
   res.status(201).json(result)

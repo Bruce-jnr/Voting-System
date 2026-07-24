@@ -3,6 +3,7 @@ import { BarChart3, Bell, CheckCircle2, ChevronRight, CircleAlert, FileSpreadshe
 import { api, type SessionUser } from '../api';
 import { Busy, ErrorBox, Empty, Field, date, initials, type Dashboard, type Election, type Page, nav } from './AdminShared';
 export default function ImportVoters() {
+  const [elections,setElections]=useState<Array<{id:number;title:string}>>([]),[electionId,setElectionId]=useState(0);
   const [file, setFile] = useState<File | null>(null),
     [result, setResult] = useState<{
       total: number;
@@ -13,11 +14,12 @@ export default function ImportVoters() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const submit = async () => {
-    if (!file) return;
+    if (!file || !electionId) return;
     setBusy(true);
     setError('');
     const body = new FormData();
     body.append('file', file);
+    body.append('electionId',String(electionId));
     try {
       setResult(await api('/admin/voters/import', { method: 'POST', body }));
     } catch (e) {
@@ -26,6 +28,7 @@ export default function ImportVoters() {
       setBusy(false);
     }
   };
+  useEffect(()=>{api<{elections:Array<{id:number;title:string}>}>('/admin/elections').then(x=>{setElections(x.elections);if(x.elections[0])setElectionId(x.elections[0].id)})},[]);
   return (
     <main className="admin-content">
       <div className="admin-title">
@@ -35,6 +38,7 @@ export default function ImportVoters() {
         </div>
       </div>
       {error && <ErrorBox message={error} />}
+      <div className="panel toolbar"><select value={electionId} onChange={e=>setElectionId(Number(e.target.value))}><option value={0}>Select election</option>{elections.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select></div>
       <section className="import-grid">
         <div className="panel upload-panel">
           <label className={`dropzone ${file ? 'has-file' : ''}`}>
@@ -57,7 +61,7 @@ export default function ImportVoters() {
           </label>
           <button
             className="primary-button full"
-            disabled={!file || busy}
+            disabled={!file || !electionId || busy}
             onClick={submit}
           >
             {busy ? (

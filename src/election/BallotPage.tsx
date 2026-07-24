@@ -8,22 +8,24 @@ import {
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { categories } from './data';
+import type { Category } from './data';
 import { Progress, PublicHeader, type Selections } from './ElectionShared';
 
 export default function BallotPage({
+  categories,
   selections,
   setSelections,
 }: {
+  categories: Category[];
   selections: Selections;
   setSelections: (value: Selections) => void;
 }) {
   const navigate = useNavigate(),
     [current, setCurrent] = useState(0),
     category = categories[current],
-    selected = selections[category.id];
-  const choose = (id: string) =>
-    setSelections({ ...selections, [category.id]: id });
+    selected = selections[String(category.id)];
+  const choose = (id: string | number) =>
+    setSelections({ ...selections, [String(category.id)]: id });
   const next = () =>
     current < categories.length - 1
       ? (window.scrollTo(0, 0), setCurrent(current + 1))

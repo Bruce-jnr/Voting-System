@@ -26,7 +26,7 @@ export default function WelcomePage({ user }: { user: SessionUser }) {
             ID: <strong>{user.indexNumber}</strong>
           </p>
           <p className="lead">
-            Youre eligible to participate in the current election.
+            Your voter key is registered only for {user.electionTitle || 'this election'}.
           </p>
         </section>
         <section className="info-grid">
@@ -53,8 +53,8 @@ export default function WelcomePage({ user }: { user: SessionUser }) {
         </section>
         <section className="election-strip">
           <div>
-            <span>NOW OPEN</span>
-            <h2>College General Election</h2>
+            <span>ELECTION REGISTRATION</span>
+            <h2>{user.electionTitle || 'College General Election'}</h2>
             <p>
               <Clock3 />
               Election availability is enforced by the server

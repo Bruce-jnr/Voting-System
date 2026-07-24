@@ -18,6 +18,7 @@ export default function LoginPage({
 }) {
   const navigate = useNavigate(),
     [index, setIndex] = useState(''),
+    [voterKey, setVoterKey] = useState(''),
     [password, setPassword] = useState(''),
     [show, setShow] = useState(false),
     [error, setError] = useState(''),
@@ -29,7 +30,7 @@ export default function LoginPage({
     setBusy(true);
     setError('');
     try {
-      const { user } = await authApi.login(index.trim(), password);
+      const { user } = await authApi.login(index.trim(), password, voterKey.trim() || undefined);
       sessionStorage.setItem('election-user', JSON.stringify(user));
       onAuthenticated(user);
       navigate(user.role === 'VOTER' ? '/welcome' : '/admin', {
@@ -65,6 +66,11 @@ export default function LoginPage({
                 onChange={(e) => setIndex(e.target.value)}
                 placeholder="e.g. NSC240001"
               />
+            </label>
+            <label>
+              Election voter key
+              <small>Required for voters. Administrators leave this blank.</small>
+              <input value={voterKey} onChange={(e)=>setVoterKey(e.target.value.toUpperCase())} placeholder="e.g. ELX-A1B2C3D4E5"/>
             </label>
             <label>
               Password

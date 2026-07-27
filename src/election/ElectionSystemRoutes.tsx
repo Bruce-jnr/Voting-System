@@ -8,6 +8,7 @@ import ConfirmPage from './ConfirmPage';
 import { readSession, RequireRole, type Selections } from './ElectionShared';
 import LoginPage from './LoginPage';
 import ReviewPage from './ReviewPage';
+import SetPasswordPage from './SetPasswordPage';
 import WelcomePage from './WelcomePage';
 
 export default function ElectionSystemRoutes() {
@@ -53,6 +54,7 @@ export default function ElectionSystemRoutes() {
         }
       />
       <Route path="/welcome" element={voter(<WelcomePage user={user!} />)} />
+      <Route path="/setup-password/:token" element={<SetPasswordPage />} />
       <Route
         path="/ballot"
         element={voter(

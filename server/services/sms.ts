@@ -8,6 +8,28 @@ type SmsType =
   | 'VOTE_CONFIRMATION'
   | 'ELECTION_NOTICE';
 
+type ProviderPayload = {
+  id?: unknown;
+  message_id?: unknown;
+  message?: unknown;
+  data?: Array<{ id?: unknown }>;
+};
+
+function describeSmsError(error: unknown) {
+  if (!(error instanceof Error)) return 'Unknown SMS error';
+  const cause = error.cause as
+    | { code?: string; message?: string; address?: string; port?: number }
+    | undefined;
+  const networkDetails = [
+    cause?.code,
+    cause?.message,
+    cause?.address
+      ? `${cause.address}${cause.port ? `:${cause.port}` : ''}`
+      : undefined,
+  ].filter(Boolean);
+  return [error.message, ...networkDetails].join(' | ').slice(0, 500);
+}
+
 export async function sendSms(
   userId: number | null,
   phoneNumber: string,
@@ -34,27 +56,26 @@ export async function sendSms(
       }),
       signal: AbortSignal.timeout(12000),
     });
-    const payload = (await response.json().catch(() => ({}))) as Record<
-      string,
-      unknown
-    >;
-    if (!response.ok)
-      throw new Error(
+    const payload = (await response.json().catch(() => ({}))) as ProviderPayload;
+    if (!response.ok) {
+      const providerMessage =
         typeof payload.message === 'string'
           ? payload.message
-          : `Provider returned ${response.status}`,
+          : JSON.stringify(payload).slice(0, 300);
+      throw new Error(
+        `Arkesel HTTP ${response.status}: ${providerMessage || response.statusText}`,
       );
-    const providerId = String(payload.id ?? payload.message_id ?? '');
+    }
+    const providerId = String(
+      payload.data?.[0]?.id ?? payload.id ?? payload.message_id ?? '',
+    );
     await db.execute(
       `UPDATE sms_logs SET delivery_status='SENT', provider_message_id=?, sent_at=UTC_TIMESTAMP() WHERE id=?`,
       [providerId || null, insert.insertId],
     );
     return { id: insert.insertId, status: 'SENT' };
   } catch (error) {
-    const reason =
-      error instanceof Error
-        ? error.message.slice(0, 500)
-        : 'Unknown SMS error';
+    const reason = describeSmsError(error);
     await db.execute(
       `UPDATE sms_logs SET delivery_status='FAILED', failure_reason=? WHERE id=?`,
       [reason, insert.insertId],

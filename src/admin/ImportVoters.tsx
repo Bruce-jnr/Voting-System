@@ -9,6 +9,7 @@ export default function ImportVoters() {
       total: number;
       successful: number;
       rejected: number;
+      smsFailed: number;
       errors: Array<{ row: number; reason: string }>;
     } | null>(null),
     [busy, setBusy] = useState(false),
@@ -106,6 +107,10 @@ export default function ImportVoters() {
             <article>
               <small>REJECTED</small>
               <strong>{result.rejected}</strong>
+            </article>
+            <article>
+              <small>SMS FAILED</small>
+              <strong>{result.smsFailed}</strong>
             </article>
           </div>
           {result.errors.length > 0 && (

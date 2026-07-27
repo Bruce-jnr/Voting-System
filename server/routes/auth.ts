@@ -138,7 +138,8 @@ router.post('/forgot-password', limiter, async (req, res) => {
     [input.indexNumber,sha256(input.voterKey.toUpperCase()), input.phoneLastFour],
   );
   if (users[0]) {
-    const token = randomToken(),
+    const voterKey = input.voterKey.toUpperCase(),
+      token = randomToken(),
       otp = randomOtp(),
       otpHash = await argon2.hash(otp);
     await db.execute(
@@ -150,9 +151,9 @@ router.post('/forgot-password', limiter, async (req, res) => {
       [users[0].id, sha256(token), otpHash],
     );
     void sendSms(
-      users[0].id,
+      null,
       users[0].phone_number,
-      `College Election Portal password reset OTP: ${otp}. It expires in 15 minutes.`,
+      `College Election Portal password reset. Voter key: ${voterKey}. OTP: ${otp}. Reset link: ${config.FRONTEND_URL}/setup-password/${token}. Expires in 15 minutes.`,
       'PASSWORD_RESET',
     );
   }

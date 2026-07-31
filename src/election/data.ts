@@ -7,6 +7,7 @@ export type Candidate = {
   initials: string;
   color: string;
   slogan?: string;
+  photoUrl?: string;
 };
 
 export type Category = {

@@ -10,11 +10,11 @@ import { useNavigate } from 'react-router-dom';
 import type { SessionUser } from '../api';
 import { PublicHeader } from './ElectionShared';
 
-export default function WelcomePage({ user }: { user: SessionUser }) {
+export default function WelcomePage({ user,onLogout }: { user: SessionUser;onLogout:()=>void|Promise<void> }) {
   const navigate = useNavigate();
   return (
     <div className="page-shell">
-      <PublicHeader />
+      <PublicHeader onLogout={onLogout} />
       <main className="welcome">
         <section className="welcome-hero">
           <div className="status-pill">

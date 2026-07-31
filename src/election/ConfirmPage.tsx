@@ -10,7 +10,7 @@ import {
   Vote,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { api, authApi } from '../api';
+import { api } from '../api';
 import type { Category } from './data';
 import { Progress, PublicHeader, type Selections } from './ElectionShared';
 
@@ -19,11 +19,13 @@ export default function ConfirmPage({
   electionId,
   selections,
   reset,
+  onLogout,
 }: {
   categories:Category[];
   electionId?:number;
   selections: Selections;
   reset: () => void;
+  onLogout: () => void | Promise<void>;
 }) {
   const navigate = useNavigate(),
     [submitted, setSubmitted] = useState<{
@@ -55,7 +57,7 @@ export default function ConfirmPage({
   if (submitted)
     return (
       <div className="page-shell">
-        <PublicHeader />
+        <PublicHeader onLogout={onLogout} />
         <main className="success-page">
           <div className="success-icon">
             <Check />
@@ -79,9 +81,7 @@ export default function ConfirmPage({
           <button
             className="primary-button"
             onClick={async () => {
-              await authApi.logout().catch(() => {});
-              sessionStorage.clear();
-              navigate('/');
+              await onLogout();
             }}
           >
             <LogOut />
@@ -92,7 +92,7 @@ export default function ConfirmPage({
     );
   return (
     <div className="page-shell">
-      <PublicHeader />
+      <PublicHeader onLogout={onLogout} />
       <main className="confirm-container">
         <Progress step={3} />
         <div className="confirm-icon">

@@ -1,4 +1,4 @@
-import { Check, ShieldCheck, UserCircle } from 'lucide-react';
+import { Check, LogOut, ShieldCheck, UserCircle } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import type { SessionUser } from '../api';
 
@@ -15,15 +15,15 @@ export function Brand() {
   );
 }
 
-export function PublicHeader() {
+export function PublicHeader({ onLogout }: { onLogout?: () => void | Promise<void> }) {
   const navigate = useNavigate();
   return (
     <header className="topbar">
       <button className="unstyled" onClick={() => navigate('/')}>
         <Brand />
       </button>
-      <button className="icon-button" aria-label="Account">
-        <UserCircle />
+      <button className="icon-button" aria-label={onLogout ? 'Log out' : 'Account'} onClick={onLogout}>
+        {onLogout ? <LogOut /> : <UserCircle />}
       </button>
     </header>
   );

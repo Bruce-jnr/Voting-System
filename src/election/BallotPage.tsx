@@ -15,14 +15,25 @@ export default function BallotPage({
   categories,
   selections,
   setSelections,
+  loading,
+  error,
+  retry,
+  onLogout,
 }: {
   categories: Category[];
   selections: Selections;
   setSelections: (value: Selections) => void;
+  loading: boolean;
+  error: string;
+  retry: () => void;
+  onLogout: () => void | Promise<void>;
 }) {
   const navigate = useNavigate(),
-    [current, setCurrent] = useState(0),
-    category = categories[current],
+    [current, setCurrent] = useState(0);
+  if(loading)return <div className="page-shell ballot-page"><PublicHeader onLogout={onLogout}/><main className="ballot-container"><div className="panel"><h2>Loading your election ballot...</h2><p>Please wait while the categories and candidates are retrieved.</p></div></main></div>;
+  if(error)return <div className="page-shell ballot-page"><PublicHeader onLogout={onLogout}/><main className="ballot-container"><div className="panel"><h2>Unable to load ballot</h2><p>{error}</p><button className="primary-button" onClick={retry}>Try again</button></div></main></div>;
+  if(!categories.length)return <div className="page-shell ballot-page"><PublicHeader onLogout={onLogout}/><main className="ballot-container"><div className="panel"><h2>No ballot categories configured</h2><p>This election does not currently have any active categories. Contact the election administrator.</p><button className="secondary-button" onClick={()=>navigate('/welcome')}>Back</button></div></main></div>;
+  const category = categories[Math.min(current,categories.length-1)],
     selected = selections[String(category.id)];
   const choose = (id: string | number) =>
     setSelections({ ...selections, [String(category.id)]: id });
@@ -32,7 +43,7 @@ export default function BallotPage({
       : navigate('/review');
   return (
     <div className="page-shell ballot-page">
-      <PublicHeader />
+      <PublicHeader onLogout={onLogout} />
       <main className="ballot-container">
         <div className="ballot-top">
           <div>
@@ -73,7 +84,7 @@ export default function BallotPage({
             >
               <span className="ballot-number">{c.number}</span>
               <span className="avatar" style={{ background: c.color }}>
-                {c.initials}
+                {c.photoUrl ? <img src={c.photoUrl} alt="" /> : c.initials}
               </span>
               <span className="candidate-info">
                 <strong>{c.name}</strong>

@@ -9,12 +9,12 @@ import { useNavigate } from 'react-router-dom';
 import type { Category } from './data';
 import { Progress, PublicHeader, type Selections } from './ElectionShared';
 
-export default function ReviewPage({ categories,selections }: { categories:Category[];selections: Selections }) {
+export default function ReviewPage({ categories,selections,onLogout }: { categories:Category[];selections: Selections;onLogout:()=>void|Promise<void> }) {
   const navigate = useNavigate(),
     complete = categories.filter((c) => selections[String(c.id)]).length;
   return (
     <div className="page-shell">
-      <PublicHeader />
+      <PublicHeader onLogout={onLogout} />
       <main className="review-container">
         <div className="ballot-top">
           <div>

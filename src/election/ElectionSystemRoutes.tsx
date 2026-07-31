@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, authApi, type SessionUser } from '../api';
-import { categories as fallbackCategories, type Category } from './data';
+import type { Category } from './data';
 import AdminDashboard from '../admin/AdminDashboard';
 import BallotPage from './BallotPage';
 import ConfirmPage from './ConfirmPage';
@@ -13,20 +13,35 @@ import WelcomePage from './WelcomePage';
 
 export default function ElectionSystemRoutes() {
   const [user, setUser] = useState<SessionUser | null>(readSession);
-  const [categories,setCategories]=useState<Category[]>(fallbackCategories);
+  const [categories,setCategories]=useState<Category[]>([]);
+  const [ballotLoading,setBallotLoading]=useState(false);
+  const [ballotError,setBallotError]=useState('');
+  const selectionKey=(session:SessionUser|null)=>session?.role==='VOTER'&&session.electionId?`ballot-selections:${session.id}:${session.electionId}`:'';
   const [selections, setSelections] = useState<Selections>(() => {
     try {
-      return JSON.parse(localStorage.getItem('ballot-selections') || '{}');
+      const key=selectionKey(readSession());
+      return JSON.parse((key&&localStorage.getItem(key)) || '{}');
     } catch {
       return {};
     }
   });
+  const selectionOwner=useRef(selectionKey(user));
   const navigate = useNavigate();
-  useEffect(
-    () => localStorage.setItem('ballot-selections', JSON.stringify(selections)),
-    [selections],
-  );
-  useEffect(()=>{if(user?.role!=='VOTER'||!user.electionId)return;api<{categories:Array<{id:number;title:string;description:string;abstentionAllowed:number;candidates:Array<{id:number;name:string;programme:string;level:string;number:number;slogan:string}>}>}>(`/voter/elections/${user.electionId}/ballot`).then(x=>setCategories(x.categories.map(g=>({...g,abstain:Boolean(g.abstentionAllowed),candidates:g.candidates.map((c,i)=>({...c,initials:c.name.split(' ').map(n=>n[0]).join('').slice(0,2),color:['#d8e2fd','#d9f8e9','#fde8cf'][i%3]}))})))).catch(()=>{})},[user]);
+  useEffect(()=>{
+    const key=selectionKey(user);
+    if(!key)return;
+    if(selectionOwner.current!==key){selectionOwner.current=key;try{setSelections(JSON.parse(localStorage.getItem(key)||'{}'))}catch{setSelections({})}return}
+    localStorage.setItem(key,JSON.stringify(selections));
+  },[user,selections]);
+  const loadBallot=useCallback(async()=>{
+    if(user?.role!=='VOTER'||!user.electionId)return;
+    setBallotLoading(true);setBallotError('');setCategories([]);
+    try{
+      const response=await api<{categories:Array<{id:number;title:string;description:string|null;abstentionAllowed:number;candidates:Array<{id:number;name:string;photoUrl?:string;programme:string|null;level:string|null;number:number;slogan:string|null}>}>}>(`/voter/elections/${user.electionId}/ballot`);
+      setCategories(response.categories.map(category=>({...category,description:category.description||'',abstain:Boolean(category.abstentionAllowed),candidates:category.candidates.map((candidate,index)=>({...candidate,programme:candidate.programme||'',level:candidate.level||'',slogan:candidate.slogan||undefined,initials:candidate.name.split(' ').filter(Boolean).map(name=>name[0]).join('').slice(0,2),color:['#d8e2fd','#d9f8e9','#fde8cf'][index%3]}))})));
+    }catch(error){setBallotError(error instanceof Error?error.message:'Unable to load this election ballot.')}finally{setBallotLoading(false)}
+  },[user]);
+  useEffect(()=>{void loadBallot()},[loadBallot]);
   const logout = async () => {
     await authApi.logout().catch(() => {});
     sessionStorage.removeItem('election-user');
@@ -53,17 +68,17 @@ export default function ElectionSystemRoutes() {
           )
         }
       />
-      <Route path="/welcome" element={voter(<WelcomePage user={user!} />)} />
+      <Route path="/welcome" element={voter(<WelcomePage user={user!} onLogout={logout} />)} />
       <Route path="/setup-password/:token" element={<SetPasswordPage />} />
       <Route
         path="/ballot"
         element={voter(
-          <BallotPage categories={categories} selections={selections} setSelections={setSelections} />,
+          <BallotPage categories={categories} selections={selections} setSelections={setSelections} loading={ballotLoading} error={ballotError} retry={loadBallot} onLogout={logout} />,
         )}
       />
       <Route
         path="/review"
-        element={voter(<ReviewPage categories={categories} selections={selections} />)}
+        element={voter(<ReviewPage categories={categories} selections={selections} onLogout={logout} />)}
       />
       <Route
         path="/confirm"
@@ -73,6 +88,7 @@ export default function ElectionSystemRoutes() {
             categories={categories}
             electionId={user?.electionId}
             reset={() => setSelections({})}
+            onLogout={logout}
           />,
         )}
       />

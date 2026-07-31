@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
-import type { Category } from './data';
+import type { Category } from './types';
 import { Progress, PublicHeader, type Selections } from './ElectionShared';
 
 export default function ConfirmPage({

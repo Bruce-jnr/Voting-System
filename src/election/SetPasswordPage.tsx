@@ -42,8 +42,8 @@ export default function SetPasswordPage() {
           {complete ? (
             <div className="login-heading">
               <div className="round-illustration"><CheckCircle2 /></div>
-              <h1>Password created</h1>
-              <p>Your voter account is active. You can now sign in using your index number, voter key, and password.</p>
+              <h1>Password updated</h1>
+              <p>Your voter account is active. You can now sign in using your index number, voter key, and new password.</p>
               <button className="primary-button full" onClick={() => navigate('/', { replace: true })}>
                 Continue to login
               </button>
@@ -52,7 +52,7 @@ export default function SetPasswordPage() {
             <>
               <div className="login-heading">
                 <div className="round-illustration"><KeyRound /></div>
-                <h1>Create your password</h1>
+                <h1>Set a new password</h1>
                 <p>Enter the six-digit OTP sent with this link and choose a secure password.</p>
               </div>
               {!token && <div className="form-error">This setup link is incomplete. Request a new SMS from the election administrator.</div>}

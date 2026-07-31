@@ -25,12 +25,14 @@ export default function LoginPage({
     [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!index.trim() || !password)
-      return setError('Enter your index number and password to continue.');
+    if (!index.trim() || !voterKey.trim() || !password)
+      return setError(
+        'Enter your index number, voter key, and password to continue.',
+      );
     setBusy(true);
     setError('');
     try {
-      const { user } = await authApi.login(index.trim(), password, voterKey.trim() || undefined);
+      const { user } = await authApi.login(index.trim(), password, voterKey.trim());
       sessionStorage.setItem('election-user', JSON.stringify(user));
       onAuthenticated(user);
       navigate(user.role === 'VOTER' ? '/welcome' : '/admin', {
@@ -69,8 +71,8 @@ export default function LoginPage({
             </label>
             <label>
               Election voter key
-              <small>Required for voters. Administrators leave this blank.</small>
-              <input value={voterKey} onChange={(e)=>setVoterKey(e.target.value.toUpperCase())} placeholder="e.g. ELX-A1B2C3D4E5"/>
+              <small>Use the six-character key sent for this election.</small>
+              <input value={voterKey} onChange={(e)=>setVoterKey(e.target.value.toUpperCase())} placeholder="e.g. ABC123"/>
             </label>
             <label>
               Password
@@ -90,6 +92,13 @@ export default function LoginPage({
                 </button>
               </div>
             </label>
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => navigate('/forgot-password')}
+            >
+              Forgot your password?
+            </button>
             {error && (
               <div className="form-error">
                 <CircleHelp />
@@ -116,6 +125,13 @@ export default function LoginPage({
               with your identity.
             </span>
           </div>
+          <button
+            className="text-button full"
+            type="button"
+            onClick={() => navigate('/admin/login')}
+          >
+            Administrator or election officer login
+          </button>
         </section>
       </main>
     </div>

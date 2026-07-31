@@ -6,10 +6,18 @@ import {
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { Category } from './data';
+import type { Category } from './types';
 import { Progress, PublicHeader, type Selections } from './ElectionShared';
 
-export default function ReviewPage({ categories,selections,onLogout }: { categories:Category[];selections: Selections;onLogout:()=>void|Promise<void> }) {
+export default function ReviewPage({
+  categories,
+  selections,
+  onLogout,
+}: {
+  categories: Category[];
+  selections: Selections;
+  onLogout: () => void | Promise<void>;
+}) {
   const navigate = useNavigate(),
     complete = categories.filter((c) => selections[String(c.id)]).length;
   return (

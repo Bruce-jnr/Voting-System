@@ -5,7 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { z } from 'zod';
 import { config } from '../config.js';
-import { db } from '../db.js';
+import { db, transaction } from '../db.js';
 import { ApiError, auth } from '../middleware.js';
 import {
   audit,
@@ -192,7 +192,7 @@ router.post('/set-password', limiter, async (req, res) => {
   if (!record || record.attempt_count >= 5)
     throw new ApiError(
       400,
-      'Invalid or expired setup request',
+      'Invalid or expired password request',
       'INVALID_TOKEN',
     );
   if (!(await argon2.verify(record.otp_hash, input.otp))) {
@@ -205,14 +205,16 @@ router.post('/set-password', limiter, async (req, res) => {
   const passwordHash = await argon2.hash(input.password, {
     type: argon2.argon2id,
   });
-  await db.execute(
-    `UPDATE voters SET password_hash=?,password_setup_completed=TRUE,account_status='ACTIVE' WHERE id=?`,
-    [passwordHash, record.voter_id],
-  );
-  await db.execute(
-    `UPDATE voter_password_tokens SET used_at=UTC_TIMESTAMP() WHERE id=?`,
-    [record.id],
-  );
+  await transaction(async (connection) => {
+    await connection.execute(
+      `UPDATE voters SET password_hash=?,password_setup_completed=TRUE,account_status='ACTIVE',failed_login_attempts=0,locked_until=NULL WHERE id=?`,
+      [passwordHash, record.voter_id],
+    );
+    await connection.execute(
+      `UPDATE voter_password_tokens SET used_at=UTC_TIMESTAMP() WHERE voter_id=? AND used_at IS NULL`,
+      [record.voter_id],
+    );
+  });
   res.json({ message: 'Password set successfully' });
 });
 

@@ -49,12 +49,14 @@ export function RequireRole({
   user,
   allowed,
   children,
+  loginPath = '/',
 }: {
   user: SessionUser | null;
   allowed: SessionUser['role'][];
   children: React.ReactNode;
+  loginPath?: string;
 }) {
-  if (!user) return <Navigate to="/" replace />;
+  if (!user) return <Navigate to={loginPath} replace />;
   if (!allowed.includes(user.role))
     return (
       <Navigate to={user.role === 'VOTER' ? '/welcome' : '/admin'} replace />

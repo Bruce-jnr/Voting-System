@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, authApi, type SessionUser } from '../api';
-import type { Category } from './data';
+import type { Category } from './types';
 import AdminDashboard from '../admin/AdminDashboard';
+import AdminLoginPage from '../admin/AdminLoginPage';
 import BallotPage from './BallotPage';
 import ConfirmPage from './ConfirmPage';
+import ForgotPasswordPage from './ForgotPasswordPage';
 import { readSession, RequireRole, type Selections } from './ElectionShared';
 import LoginPage from './LoginPage';
 import ReviewPage from './ReviewPage';
@@ -42,11 +44,11 @@ export default function ElectionSystemRoutes() {
     }catch(error){setBallotError(error instanceof Error?error.message:'Unable to load this election ballot.')}finally{setBallotLoading(false)}
   },[user]);
   useEffect(()=>{void loadBallot()},[loadBallot]);
-  const logout = async () => {
+  const logout = async (destination = '/login') => {
     await authApi.logout().catch(() => {});
     sessionStorage.removeItem('election-user');
     setUser(null);
-    navigate('/', { replace: true });
+    navigate(destination, { replace: true });
   };
   const voter = (child: React.ReactNode) => (
     <RequireRole user={user} allowed={['VOTER']}>
@@ -64,21 +66,41 @@ export default function ElectionSystemRoutes() {
               replace
             />
           ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          user ? (
+            <Navigate
+              to={user.role === 'VOTER' ? '/welcome' : '/admin'}
+              replace
+            />
+          ) : (
             <LoginPage onAuthenticated={setUser} />
           )
         }
       />
-      <Route path="/welcome" element={voter(<WelcomePage user={user!} onLogout={logout} />)} />
+      <Route
+        path="/admin/login"
+        element={
+          <AdminLoginPage user={user} onAuthenticated={setUser} />
+        }
+      />
+      <Route path="/welcome" element={voter(<WelcomePage user={user!} onLogout={() => logout()} />)} />
       <Route path="/setup-password/:token" element={<SetPasswordPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route
         path="/ballot"
         element={voter(
-          <BallotPage categories={categories} selections={selections} setSelections={setSelections} loading={ballotLoading} error={ballotError} retry={loadBallot} onLogout={logout} />,
+          <BallotPage categories={categories} selections={selections} setSelections={setSelections} loading={ballotLoading} error={ballotError} retry={loadBallot} onLogout={() => logout()} />,
         )}
       />
       <Route
         path="/review"
-        element={voter(<ReviewPage categories={categories} selections={selections} onLogout={logout} />)}
+        element={voter(<ReviewPage categories={categories} selections={selections} onLogout={() => logout()} />)}
       />
       <Route
         path="/confirm"
@@ -88,7 +110,7 @@ export default function ElectionSystemRoutes() {
             categories={categories}
             electionId={user?.electionId}
             reset={() => setSelections({})}
-            onLogout={logout}
+            onLogout={() => logout()}
           />,
         )}
       />
@@ -98,8 +120,12 @@ export default function ElectionSystemRoutes() {
           <RequireRole
             user={user}
             allowed={['ADMIN', 'SUPER_ADMIN', 'OFFICER']}
+            loginPath="/admin/login"
           >
-            <AdminDashboard user={user!} onLogout={logout} />
+            <AdminDashboard
+              user={user!}
+              onLogout={() => logout('/admin/login')}
+            />
           </RequireRole>
         }
       />

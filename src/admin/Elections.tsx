@@ -39,6 +39,19 @@ import {
   nav,
 } from './AdminShared';
 import { useAdminModal } from './AdminModal';
+
+type ReadinessReport = {
+  ready: boolean;
+  checkedAt: string;
+  summary: { passed: number; warnings: number; failed: number };
+  checks: Array<{
+    key: string;
+    label: string;
+    status: 'PASS' | 'WARN' | 'FAIL';
+    message: string;
+  }>;
+};
+
 export default function Elections({
   onResults,
 }: {
@@ -100,7 +113,7 @@ export default function Elections({
     window.scrollTo(0, 0);
   };
   const remove = async (id: number) => {
-    if(!(await modal.confirm('Delete election','Permanently delete this election? This is allowed only when no ballots exist.','Delete election')))return;
+    if(!(await modal.confirm('Delete election','Permanently delete this election and its related records? For cancelled elections, this also deletes every submitted ballot and selection.','Delete election')))return;
     try {
       await api(`/admin/elections/${id}`, { method: 'DELETE' });
       load();
@@ -109,9 +122,17 @@ export default function Elections({
     }
   };
   const action = async (id: number, name: string) => {
-    if(!(await modal.confirm('Election action',`Confirm election action: ${name}?`,name)))return;
+    let body: string | undefined;
+    if(name==='cancel'){
+      const confirmation=await modal.prompt('Cancel election','This may allow all ballots and election records to be permanently deleted. Type CANCEL to continue.');
+      if(confirmation!=='CANCEL'){
+        if(confirmation!==null)modal.notice('Cancellation not confirmed','You must type CANCEL exactly.');
+        return;
+      }
+      body=JSON.stringify({confirmation});
+    }else if(!(await modal.confirm('Election action',`Confirm election action: ${name}?`,name)))return;
     try {
-      await api(`/admin/elections/${id}/${name}`, { method: 'POST' });
+      await api(`/admin/elections/${id}/${name}`, { method: 'POST',body });
       load();
     } catch (x) {
       setError(x instanceof Error ? x.message : 'Action failed');
@@ -239,6 +260,15 @@ function ElectionCard({
   onDelete: (id: number) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [readiness,setReadiness]=useState<ReadinessReport|null>(null);
+  const [testing,setTesting]=useState(false);
+  const [readinessError,setReadinessError]=useState('');
+  const testReadiness=async()=>{
+    setTesting(true);setReadinessError('');
+    try{setReadiness(await api<ReadinessReport>(`/admin/elections/${election.id}/readiness`))}
+    catch(error){setReadinessError(error instanceof Error?error.message:'Readiness test failed')}
+    finally{setTesting(false)}
+  };
   return (
     <article className="panel election-card">
       <div className="election-card-main">
@@ -286,9 +316,21 @@ function ElectionCard({
               Close
             </button>
           )}
+          {['DRAFT', 'SCHEDULED', 'OPEN', 'PAUSED'].includes(
+            election.status,
+          ) && (
+            <button onClick={() => action(election.id, 'cancel')}>
+              <X />
+              Cancel
+            </button>
+          )}
           <button onClick={() => onResults(election.id)}>
             <BarChart3 />
             Results
+          </button>
+          <button onClick={testReadiness} disabled={testing}>
+            {testing ? <LoaderCircle className="spin" /> : <ShieldCheck />}
+            {testing ? 'Testing' : 'Readiness test'}
           </button>
           <button onClick={() => setExpanded(!expanded)}>
             Configure
@@ -296,6 +338,27 @@ function ElectionCard({
           </button>
         </div>
       </div>
+      {readinessError && <ErrorBox message={readinessError} retry={testReadiness}/>}
+      {readiness && (
+        <section className={`readiness-report ${readiness.ready?'ready':'not-ready'}`}>
+          <header>
+            <div>
+              {readiness.ready?<CheckCircle2/>:<CircleAlert/>}
+              <span><strong>{readiness.ready?'Ready to open':'Not ready to open'}</strong><small>Checked {date(readiness.checkedAt)}</small></span>
+            </div>
+            <p>{readiness.summary.passed} passed · {readiness.summary.warnings} warnings · {readiness.summary.failed} failed</p>
+          </header>
+          <div className="readiness-checks">
+            {readiness.checks.map(check=>(
+              <article key={check.key} className={check.status.toLowerCase()}>
+                {check.status==='PASS'?<CheckCircle2/>:<CircleAlert/>}
+                <span><strong>{check.label}</strong><small>{check.message}</small></span>
+                <b>{check.status}</b>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       {expanded && <ElectionConfig election={election} refresh={refresh} />}
     </article>
   );
